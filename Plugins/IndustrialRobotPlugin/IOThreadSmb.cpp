@@ -108,7 +108,7 @@ void ReadThreadSmb::run()
         finish(ERROR_INDUSTRY_FILE_CAN_NOT_OPEN);
         return ;
     }
-    std::string strValue = smb.ReadAllText().c_str();
+    const std::string strValue = smb.ReadAllText();
     smb.Close();
     std::vector<char> data(strValue.begin(),strValue.end());
 

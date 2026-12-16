@@ -887,7 +887,7 @@ void Device::pNewFile(quint64 id, QJsonObject params)
 void Device::pDecodeBase64File(quint64 id, QJsonObject params)
 {
     checkStringValue(params, "fileName");
-    checkObjectValue(params, "content");
+    checkStringValue(params, "content");
     QString fileName = params.value("fileName").toString();
     QString contentValue = params.value("content").toString();
     quint32 timeout = params.value("timeout").toInt(0);
