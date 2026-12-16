@@ -85,7 +85,12 @@ DMessageCenter::DMessageCenter(QObject *parent) : QObject(parent)
 
 void DMessageCenter::loadDefaultPlugin()
 {
-    m_pluginManager->loadDefaultPlugin();
+    if (QThread::currentThread() == m_pluginManager->thread()) {
+        m_pluginManager->loadDefaultPlugin();
+        return;
+    }
+    QMetaObject::invokeMethod(m_pluginManager, &DPluginManager::loadDefaultPlugin,
+                              Qt::BlockingQueuedConnection);
 }
 
 void DMessageCenter::loadPlugin(QString pluginName)
