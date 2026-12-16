@@ -155,21 +155,7 @@ void Device::pConnectDobot(quint64 id, QJsonObject params)
 
         if (!strPortNameTmp.isEmpty())
         {
-            if (m_portFCSmb.contains(strPortNameTmp))
-            {
-                if (m_portFCSmb[strPortNameTmp] == SMBType::SMBT_V2_SMB)
-                {
-                    m_fileControll = m_pFileCtrlSmb;
-                }
-                else
-                {
-                    m_fileControll = m_pFileCtrl;
-                }
-            }
-            else
-            {
-                m_fileControll = m_pFileCtrl;
-            }
+            m_fileControll = m_pFileCtrlSmb;
             if (IndustrialRobotPlugin::isVirtualController(strPortNameTmp))
             {//本地虚拟控制器
                 m_fileControll = m_pFileCtrlVirtual;
