@@ -93,6 +93,7 @@ Mobdebug::Mobdebug(QObject *parent) : QObject(parent)
     _processInit();
     _udpInit();
 
+#ifdef Q_OS_WIN
     if (m_process)
     {
         QString strLuaProgram = m_process->program();
@@ -128,6 +129,7 @@ Mobdebug::Mobdebug(QObject *parent) : QObject(parent)
             p->deleteLater();
         });
     }
+#endif
 }
 
 Mobdebug::~Mobdebug()

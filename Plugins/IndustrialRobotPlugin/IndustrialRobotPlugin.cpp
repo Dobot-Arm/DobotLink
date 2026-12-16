@@ -37,6 +37,7 @@ IndustrialRobotPlugin::IndustrialRobotPlugin(QObject *parent) : DPluginInterface
             this, &IndustrialRobotPlugin::handleDebuggerNotify_slot);
     */
 
+#ifdef Q_OS_WIN
     QtConcurrent::run([]{
         QProcess *p = new QProcess();
         p->setProcessChannelMode(QProcess::MergedChannels);
@@ -75,6 +76,7 @@ IndustrialRobotPlugin::IndustrialRobotPlugin(QObject *parent) : DPluginInterface
         p->waitForFinished(5000);
         p->deleteLater();
     });
+#endif
 }
 
 IndustrialRobotPlugin::~IndustrialRobotPlugin()
