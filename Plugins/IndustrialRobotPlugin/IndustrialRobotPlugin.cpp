@@ -200,7 +200,7 @@ void IndustrialRobotPlugin::handleReplyMessage_slot(quint64 id, QJsonValue value
         auto itr = m_mapDevices.find(strPortName);
         if (itr != m_mapDevices.end())
         {
-            auto deviceList = m_mapDevices[strPortName];
+            auto &deviceList = m_mapDevices[strPortName];
             deviceList.remove(pDevice);
             if (deviceList.isEmpty())
             {
