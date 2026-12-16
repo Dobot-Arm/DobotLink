@@ -218,10 +218,17 @@ void DecodeFileThreadSmb::run()
         finish(ERROR_INDUSTRY_FILE_CAN_NOT_OPEN);
         return ;
     }
-    if (!m_strContent.empty())
+    const QByteArray bytes = QByteArray::fromBase64(QByteArray(m_strContent.c_str()));
+    if (!bytes.isEmpty())
     {
-        QByteArray bytes = QByteArray::fromBase64(QByteArray(m_strContent.c_str()));
         SMBV2_WRITE_FILE_BATCH2(smb, bytes);
+    }
+    smb.Close();
+    if (!smb.Open(m_strPath) || smb.GetFileInfo().nSize != static_cast<uint64_t>(bytes.size()) ||
+            smb.ReadAllText() != bytes.toStdString())
+    {
+        finish(ERROR_INDUSTRY_FILE_CAN_NOT_WRITE);
+        return;
     }
     smb.Close();
     finish(NOERROR);
