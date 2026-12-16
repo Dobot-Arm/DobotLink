@@ -19,6 +19,7 @@ public:
 
     void sendMessage(quint16 port, QString message);
     void sendMessageObj(QJsonObject obj);
+    void startListening();
     void closeServer();
 
 signals:

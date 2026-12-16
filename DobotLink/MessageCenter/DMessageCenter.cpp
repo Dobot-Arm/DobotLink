@@ -85,12 +85,15 @@ DMessageCenter::DMessageCenter(QObject *parent) : QObject(parent)
 
 void DMessageCenter::loadDefaultPlugin()
 {
-    if (QThread::currentThread() == m_pluginManager->thread()) {
+    const auto initialize = [this] {
         m_pluginManager->loadDefaultPlugin();
-        return;
+        m_websocketServer->startListening();
+    };
+    if (QThread::currentThread() == m_pluginManager->thread()) {
+        initialize();
+    } else {
+        QMetaObject::invokeMethod(m_pluginManager, initialize, Qt::BlockingQueuedConnection);
     }
-    QMetaObject::invokeMethod(m_pluginManager, &DPluginManager::loadDefaultPlugin,
-                              Qt::BlockingQueuedConnection);
 }
 
 void DMessageCenter::loadPlugin(QString pluginName)

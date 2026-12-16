@@ -36,7 +36,13 @@ DWebSocketServer::DWebSocketServer(QObject *parent) : QObject(parent)
             m_pTimer->stop();
         }
     });
-    m_pTimer->start();
+}
+
+void DWebSocketServer::startListening()
+{
+    if (!m_WebSocketServer->isListening()) {
+        m_pTimer->start();
+    }
 }
 
 //![1] Send message
