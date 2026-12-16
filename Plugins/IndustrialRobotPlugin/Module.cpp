@@ -150,11 +150,6 @@ void Module::sendSearchRequest(const QString &url, const quint64 id)
 {
     //创建以ip为key搜索的结构体
     QSharedPointer<QMap<QString, QSharedPointer<SearchResult>>> searchRes(new QMap<QString, QSharedPointer<SearchResult>>());
-    searchRes.get()->insert(MG400_DEFAULT_IP, QSharedPointer<SearchResult>(new SearchResult()));
-    searchRes.get()->insert(MG400_WIRED_IP, QSharedPointer<SearchResult>(new SearchResult()));
-#ifndef __arm__
-    searchRes.get()->insert(WifiDefaultIPAddress, QSharedPointer<SearchResult>(new SearchResult()));
-#endif
     foreach(QString strNewIp,m_newSearchIp)
     {
         searchRes.get()->insert(strNewIp, QSharedPointer<SearchResult>(new SearchResult()));

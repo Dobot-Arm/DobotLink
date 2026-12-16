@@ -142,13 +142,7 @@ void Device::pConnectDobot(quint64 id, QJsonObject params)
         }
 
         int iErrCode = NOERROR;
-#ifdef USE_MOBDEBUG
-        // 绑定端口
-        if (!m_modebug->udpOpen(portName)) {
-            iErrCode = ERROR_MOBDEBUG_UDP_BIND_FAILED;
-        }
-#endif
-
+        // Keep the optional Lua debugger UDP listeners closed on connect.
         // 配置file对象的ip
         QString strPortNameTmp;
         if (!portName.isEmpty()) {

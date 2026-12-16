@@ -28,7 +28,7 @@ DWebSocketServer::DWebSocketServer(QObject *parent) : QObject(parent)
     m_pTimer->setInterval(1000);
     connect(m_pTimer, &QTimer::timeout, this, [this]{
         qDebug() << "DobotLink WebSocketServer(9090) start listening...." << endl;
-        bool ok = m_WebSocketServer->listen(QHostAddress::AnyIPv4, 9090);
+        bool ok = m_WebSocketServer->listen(QHostAddress::LocalHost, 9090);
         if (ok == false) {
             qDebug() << "DobotLink WebSocketServer listen error." << m_WebSocketServer->errorString();
         } else {
@@ -124,6 +124,12 @@ void DWebSocketServer::onNewConnection_slot()
 {
     QWebSocket *pClient = m_WebSocketServer->nextPendingConnection();
 
+    // Only native local clients. Reject WebSocket connections from web pages.
+    if (pClient && !pClient->origin().isEmpty()) {
+        pClient->close();
+        pClient->deleteLater();
+        return;
+    }
     if (pClient) {
         CLIENT_PORT = pClient->peerPort();
         qDebug() << "DWebSocket: New Connection. address:"
