@@ -212,7 +212,7 @@ void DecodeFileThreadSmb::run()
     SMB_CHECK_AND_CONNECT();
 
     CSambaFile smb(m_smbClient.get());
-    if (!smb.OpenTruncate(m_strPath))
+    if (!smb.Create(m_strPath))
     {
         qDebug()<<m_strPath.c_str()<<"open file fail:"<<m_smbClient->GetLastErrorMsg().c_str()<<" id:"<<m_id;
         finish(ERROR_INDUSTRY_FILE_CAN_NOT_OPEN);

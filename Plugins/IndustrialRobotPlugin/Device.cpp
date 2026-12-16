@@ -1,4 +1,5 @@
 ﻿#include "Device.h"
+#include <QCryptographicHash>
 #include "Module.h"
 #include <QTimer>
 #include <QVariant>
@@ -697,6 +698,11 @@ void Device::pReadFile(quint64 id, QJsonObject params)
             obj->deleteLater();
             m_requestMap.remove(id);
             if (code == NOERROR) {
+                if (params.value("sha256").toBool()) {
+                    emit onReplyMessage_signal(id, QString::fromLatin1(
+                        QCryptographicHash::hash(data, QCryptographicHash::Sha256).toHex()));
+                    return;
+                }
                 QJsonValue value = m_module->parseJsonData(data);
                 if (bIsFileAttr)
                 {
