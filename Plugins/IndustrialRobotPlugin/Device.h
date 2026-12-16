@@ -29,6 +29,7 @@ public:
     void pConnectDobot(quint64 id, QJsonObject params);
     void pDisconnectDobot(quint64 id = 0, QJsonObject params = QJsonObject());
 
+    void sendStopCommand(QString api, quint64 id, QJsonObject params);
     void sendCommand(QString api, quint64 id, QJsonObject params);
 
     void setWsPort(quint16 port);

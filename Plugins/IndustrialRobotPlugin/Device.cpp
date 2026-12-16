@@ -216,6 +216,15 @@ void Device::pDisconnectDobot(quint64 id, QJsonObject params)
     emit onReplyMessage_signal(id, true);
 }
 
+void Device::sendStopCommand(QString api, quint64 id, QJsonObject params)
+{
+    m_module->setIpAddress(params.value("portName").toString());
+    m_requestMap.insert(id, params);
+    if (api == "GetEmergencyStop") pGetEmergencyStop(id, params);
+    else if (api == "SetEmergencyStop") pSetEmergencyStop(id, params);
+    else if (api == "SetJogCmd") pSetJogCmd(id, params);
+}
+
 void Device::sendCommand(QString api, quint64 id, QJsonObject params)
 {
     APIFunction function = m_FuncMap.value(api);

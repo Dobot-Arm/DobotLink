@@ -447,6 +447,24 @@ void IndustrialRobotPlugin::handleIndustrialRobotCommand(const QJsonObject &obj)
             return;
         }
         Device* pDevice = GetDeviceByPortNameAndWsPort(strPortName, packet.wsPort);
+        // A separate STOP process must never wait on a controller handshake.
+        // Permit only STOP, its readback and all-buttons-up on a one-shot device.
+        const QJsonObject data = packet.paramsObj.value("data").toObject();
+        const QJsonArray up{false, false, false, false, false, false};
+        if (!pDevice && (packet.api == "GetEmergencyStop" ||
+                (packet.api == "SetEmergencyStop" && data.value("value").toBool()) ||
+                (packet.api == "SetJogCmd" && data.size() == 2 &&
+                 data.value("posBtns") == up && data.value("negBtns") == up))) {
+            pDevice = new Device(this);
+            connect(pDevice, &Device::onReplyMessage_signal,
+                    this, &IndustrialRobotPlugin::handleReplyMessage_slot);
+            connect(pDevice, &Device::onErrorOccured_signal,
+                    this, &IndustrialRobotPlugin::handleErrorOccured_slot);
+            connect(pDevice, &Device::onReplyMessage_signal, pDevice, &QObject::deleteLater);
+            connect(pDevice, &Device::onErrorOccured_signal, pDevice, &QObject::deleteLater);
+            pDevice->sendStopCommand(packet.api, packet.id, packet.paramsObj);
+            return;
+        }
         if (!pDevice)
         {
             m_requestPacketMap.remove(packet.id);
