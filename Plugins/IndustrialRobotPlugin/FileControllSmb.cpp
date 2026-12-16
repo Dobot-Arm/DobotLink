@@ -765,7 +765,7 @@ void FileControllSmb::pathIsExist(const quint64 id, const QString &path, quint32
             QJsonObject obj;
             obj.insert("exist",isExist);
             obj.insert("isFile",isFile);
-            obj.insert("fileSize",nFileSize);
+            obj.insert("fileSize", static_cast<qint64>(nFileSize));
             emit onFinish_signal(id, NOERROR, QByteArray(), obj);
         };
         smb.exec();

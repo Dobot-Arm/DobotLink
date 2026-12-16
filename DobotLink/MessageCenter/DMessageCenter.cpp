@@ -1,4 +1,5 @@
 #include "DMessageCenter.h"
+#include <thread>
 
 #ifdef Q_OS_WIN
 #include <windows.h>

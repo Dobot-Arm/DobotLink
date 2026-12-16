@@ -1,5 +1,6 @@
 #pragma once
 
+#include <stddef.h>
 #include <cstdint>
 #include <smb2/libsmb2.h>
 #include <smb2/smb2.h>
