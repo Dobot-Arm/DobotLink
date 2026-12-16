@@ -488,7 +488,7 @@ void Module::receiveData_slot(QNetworkReply *reply,const std::function<void(cons
         if (receiveData.size() == 0)
         {
             qDebug().noquote()<<QString(">>%1(id:%2)%3:has no response data!!").arg(api).arg(id).arg(url);
-            receiveData = "{\"status\":true}";
+            receiveData = "{}";
         }
     }
 
