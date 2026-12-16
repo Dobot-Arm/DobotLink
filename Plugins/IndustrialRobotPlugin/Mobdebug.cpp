@@ -214,7 +214,7 @@ void Mobdebug::_udpInit()
 {
     if (!g_pUdpPrint)
     {
-        g_pUdpPrint = new QUdpSocket();
+        g_pUdpPrint = new QUdpSocket(this);
         g_pUdpPrint->setProperty("id", "ClientMsg");
         connect(g_pUdpPrint, &QUdpSocket::readyRead, &Mobdebug::readPendingClientMsg_slot);
     }

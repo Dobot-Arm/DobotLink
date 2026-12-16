@@ -98,7 +98,7 @@ void Device::pConnectDobot(quint64 id, QJsonObject params)
 #endif
     }
 
-    QObject* pErr = new QObject();
+    QObject* pErr = new QObject(this);
     connect(m_module, &Module::onErrorOccured_signal,pErr,
             [this,id,pErr](quint64 reqId, int errCode, QString errStr) {
 
@@ -116,7 +116,7 @@ void Device::pConnectDobot(quint64 id, QJsonObject params)
         m_requestMap.remove(id);
     });
 
-    QObject* pRecv = new QObject();
+    QObject* pRecv = new QObject(this);
     connect(m_module, &Module::onReceiveData_signal,pRecv,
             [this, id,pRecv,portName](QJsonValue value, QString url, quint64 reqId, QString api) {
         Q_UNUSED(url);
