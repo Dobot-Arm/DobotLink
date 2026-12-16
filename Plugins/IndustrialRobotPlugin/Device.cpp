@@ -142,7 +142,13 @@ void Device::pConnectDobot(quint64 id, QJsonObject params)
         }
 
         int iErrCode = NOERROR;
-        // Keep the optional Lua debugger UDP listeners closed on connect.
+#if defined(USE_MOBDEBUG) && !defined(Q_OS_LINUX)
+        // 绑定端口
+        if (!m_modebug->udpOpen(portName)) {
+            iErrCode = ERROR_MOBDEBUG_UDP_BIND_FAILED;
+        }
+#endif
+
         // 配置file对象的ip
         QString strPortNameTmp;
         if (!portName.isEmpty()) {
@@ -155,7 +161,25 @@ void Device::pConnectDobot(quint64 id, QJsonObject params)
 
         if (!strPortNameTmp.isEmpty())
         {
+#ifdef Q_OS_LINUX
             m_fileControll = m_pFileCtrlSmb;
+#else
+            if (m_portFCSmb.contains(strPortNameTmp))
+            {
+                if (m_portFCSmb[strPortNameTmp] == SMBType::SMBT_V2_SMB)
+                {
+                    m_fileControll = m_pFileCtrlSmb;
+                }
+                else
+                {
+                    m_fileControll = m_pFileCtrl;
+                }
+            }
+            else
+            {
+                m_fileControll = m_pFileCtrl;
+            }
+#endif
             if (IndustrialRobotPlugin::isVirtualController(strPortNameTmp))
             {//本地虚拟控制器
                 m_fileControll = m_pFileCtrlVirtual;

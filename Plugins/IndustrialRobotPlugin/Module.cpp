@@ -150,6 +150,13 @@ void Module::sendSearchRequest(const QString &url, const quint64 id)
 {
     //创建以ip为key搜索的结构体
     QSharedPointer<QMap<QString, QSharedPointer<SearchResult>>> searchRes(new QMap<QString, QSharedPointer<SearchResult>>());
+#ifndef Q_OS_LINUX
+    searchRes.get()->insert(MG400_DEFAULT_IP, QSharedPointer<SearchResult>(new SearchResult()));
+    searchRes.get()->insert(MG400_WIRED_IP, QSharedPointer<SearchResult>(new SearchResult()));
+#ifndef __arm__
+    searchRes.get()->insert(WifiDefaultIPAddress, QSharedPointer<SearchResult>(new SearchResult()));
+#endif
+#endif
     foreach(QString strNewIp,m_newSearchIp)
     {
         searchRes.get()->insert(strNewIp, QSharedPointer<SearchResult>(new SearchResult()));
@@ -218,9 +225,33 @@ void Module::sendSearchRequest(const QString &url, const quint64 id)
             connect(pSmb, &FileControll::onFinish_signal, this, [this,searchTypeRes,ip,strSmbFile,reply](quint64 id, int code, QByteArray array){
                 if (NOERROR != code)
                 {
+#ifdef Q_OS_LINUX
                     searchTypeRes->value(QPair<QString, SearchType>(ip, SambaFile))->state = SearchState::Failed;
                     this->_checkSearchFinish(searchTypeRes, id);
                     reply->deleteLater();
+#else
+                    //smb v1访问
+                    FileControll* pSmbV1 = new FileControll(ip, reply) ;
+                    connect(pSmbV1, &FileControll::onFinish_signal, this, [=](quint64 idT, int codeT, QByteArray arrayT){
+                        if (NOERROR != codeT){
+                            qDebug() << QString("(id:%1)[%2] SearchDobot Samba file don't exist.  %3 ").arg(idT).arg(ip).arg(strSmbFile);
+                            searchTypeRes->value(QPair<QString, SearchType>(ip, SambaFile))->state = SearchState::Failed;
+                            searchTypeRes->value(QPair<QString, SearchType>(ip, HttpApi))->state = SearchState::Failed;
+                        }else{
+                            qDebug() << QString("(id:%1) [%2] SearchDobot Samba receive controllerType.json Data: [%3]").arg(idT).arg(ip).arg(QString(arrayT));
+                            QString head = "application/json";
+                            if (this->_handleSearchResult(searchTypeRes, ip, SambaFile, head, arrayT))
+                            {
+                                SMBType smbType = SMBType::SMBT_FILE_SMB;
+                                searchTypeRes->value(QPair<QString, SearchType>(ip, SambaFile))->smbType = smbType;
+                                searchTypeRes->value(QPair<QString, SearchType>(ip, HttpApi))->smbType = smbType;
+                            }
+                        }
+                        this->_checkSearchFinish(searchTypeRes, idT);
+                        reply->deleteLater();
+                    });
+                    pSmbV1->readFile(id, strSmbFile, 2000);
+#endif
                 }
                 else
                 {
