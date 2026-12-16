@@ -118,7 +118,7 @@ void Device::pConnectDobot(quint64 id, QJsonObject params)
 
     QObject* pRecv = new QObject(this);
     connect(m_module, &Module::onReceiveData_signal,pRecv,
-            [this, id,pRecv,portName](QJsonValue value, QString url, quint64 reqId, QString api) {
+            [this, id,pRecv,portName,params](QJsonValue value, QString url, quint64 reqId, QString api) {
         Q_UNUSED(url);
 
         //如果不是自己，不要执行
@@ -142,11 +142,23 @@ void Device::pConnectDobot(quint64 id, QJsonObject params)
         }
 
         int iErrCode = NOERROR;
-#if defined(USE_MOBDEBUG) && !defined(Q_OS_LINUX)
+#ifdef USE_MOBDEBUG
+#ifdef Q_OS_LINUX
+        // Only subscribe connections that explicitly request Lua notifications.
+        if (params.value("luaDebug").toBool()) {
+            const bool listening = m_modebug->udpOpen(portName);
+            obj.insert("luaDebug", listening);
+            if (!listening) {
+                m_modebug->udpClose();
+                iErrCode = ERROR_MOBDEBUG_UDP_BIND_FAILED;
+            }
+        }
+#else
         // 绑定端口
         if (!m_modebug->udpOpen(portName)) {
             iErrCode = ERROR_MOBDEBUG_UDP_BIND_FAILED;
         }
+#endif
 #endif
 
         // 配置file对象的ip
